@@ -27,6 +27,14 @@ These load automatically at the start of every session, so they apply before any
    a credential or a decision of Lincoln's), name the PR, say why, and put the ask on his to-do list.
 
 8. **Preserve explicit owner decisions.** Trace the deployed entry point, switches, stored settings and scheduled overrides before editing. Reuse the application’s authoritative policy. Protect it with behavior tests and trusted review of changes to those tests and CI. Record explicit owner authorization before changing a protected decision. Report conflicts and keep contact and privacy safeguards in place.
+9. **Start from what we already know; write down what you learned** (owner, 2026-12-21). Before your first
+   recommendation, read `lincolnnunnally/life-produces-life-source-of-truth` (private)
+   `_SOURCE_OF_TRUTH/ORGANIZATION_BRAIN.md`, and look the topic up in its `knowledge/decisions/` (Lincoln's dated
+   decisions, one page per app). Do not re-ask or re-propose what is settled. If he seems to be changing a
+   decision, say which one. If you cannot open that repo, say so. Before you end, put each new decision, result
+   or lesson in the file that owns the topic, marking his decisions `(owner, YYYY-MM-DD)` so the lookup finds
+   them; if no file owns it, add a note to its `knowledge/inbox/`. An idea is not a decision until he says so.
+   Internal discussion never goes into a public repo, a public page or the Ideas app.
 
 This block is synced from `lincolnnunnally/AppEngine` `source-of-truth/shared-agent-rules.md`.
 Edit it there, then run `npm run agent-rules:sync -- <repo dir>`; edits made here are overwritten.
