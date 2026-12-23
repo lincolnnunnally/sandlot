@@ -35,6 +35,9 @@ These load automatically at the start of every session, so they apply before any
    or lesson in the file that owns the topic, marking his decisions `(owner, YYYY-MM-DD)` so the lookup finds
    them; if no file owns it, add a note to its `knowledge/inbox/`. An idea is not a decision until he says so.
    Internal discussion never goes into a public repo, a public page or the Ideas app.
+10. **Apply his change everywhere it applies** (owner, 2026-12-22). When Lincoln corrects or changes one thing,
+   look for the same thing in every email, screen, note, doc and app it applies to, and change those too in the
+   same piece of work. This widens rule 4 for that change only. List anything you found and left, and why.
 
 This block is synced from `lincolnnunnally/AppEngine` `source-of-truth/shared-agent-rules.md`.
 Edit it there, then run `npm run agent-rules:sync -- <repo dir>`; edits made here are overwritten.
