@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { buildMapNavLinks } from "@/lib/mapNav";
+import { findPlace } from "@/lib/place-lookup";
 import { seedParksNear, ZIP_TO_CITY, type SeedPark } from "@/lib/publicParks";
 
 export const runtime = "nodejs";
@@ -51,39 +52,12 @@ function nav(opts: {
 }
 
 async function geocodeNear(near: string) {
-  const url = new URL("https://nominatim.openstreetmap.org/search");
-  const n = near.trim();
-  const zip5 = /^\d{5}(-\d{4})?$/.test(n) ? n.slice(0, 5) : null;
-
-  if (zip5) {
-    url.searchParams.set("postalcode", zip5);
-    url.searchParams.set("country", "USA");
-  } else {
-    url.searchParams.set("q", /usa|united states/i.test(n) ? n : `${n}, USA`);
-    url.searchParams.set("countrycodes", "us");
-  }
-  url.searchParams.set("format", "json");
-  url.searchParams.set("limit", "1");
-  url.searchParams.set("addressdetails", "1");
-
-  const res = await fetch(url.toString(), {
-    headers: { "User-Agent": UA, Accept: "application/json" },
-    next: { revalidate: 3600 },
-  });
-  if (!res.ok) return null;
-  const data = (await res.json()) as Array<{
-    lat: string;
-    lon: string;
-    display_name: string;
-    address?: Record<string, string>;
-  }>;
-  if (!data?.length) return null;
-  const hit = data[0];
-  const a = hit.address || {};
-  let city = a.city || a.town || a.village || a.hamlet || null;
-  const county = a.county || null;
-  const state = a.state || null;
-  const zip = a.postcode?.slice(0, 5) || zip5;
+  const hit = await findPlace("sandlot", { q: near.trim() });
+  if (!hit) return null;
+  let city = hit.city || null;
+  const county = hit.county ? `${hit.county} County` : null;
+  const state = hit.state_name || null;
+  const zip = hit.zip || null;
 
   // Zip geocodes often return only the county — map to principal city for park queries
   if ((!city || /county/i.test(city)) && zip && ZIP_TO_CITY[zip]) {
@@ -93,9 +67,9 @@ async function geocodeNear(near: string) {
   }
 
   return {
-    lat: parseFloat(hit.lat),
-    lon: parseFloat(hit.lon),
-    label: hit.display_name,
+    lat: hit.lat,
+    lon: hit.lng,
+    label: hit.label,
     city,
     county,
     state: state || (zip && ZIP_TO_CITY[zip]?.state) || null,
