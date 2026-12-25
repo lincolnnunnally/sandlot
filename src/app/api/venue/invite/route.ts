@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { sendEmail } from "@/lib/email";
+import { sendEmail, UNCONFIRMED } from "@/lib/email";
 
 export const runtime = "nodejs";
 
@@ -84,8 +84,10 @@ export async function POST(req: NextRequest) {
         link,
         emailed: false,
         warning: msg.includes("email_not_configured")
-          ? "Invite created but email is not configured on the server (RESEND_API_KEY)."
-          : `Invite created; email failed: ${msg}`,
+          ? "Invite created but email is not configured on the server (SHARED_EMAIL_KEY)."
+          : msg === UNCONFIRMED
+            ? "Invite created. The email may have gone out, but we couldn't confirm it. Check with them before sending another."
+            : `Invite created; email failed: ${msg}`,
       });
     }
 
