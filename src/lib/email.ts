@@ -1,11 +1,27 @@
-// Server-only email sender via Resend. Sends FROM the verified subdomain
+// Server-only email sender. The shared email service sends it. This app's own
+// Resend sender is the backup, used only when the service says nothing went
+// out, or SHARED_EMAIL_KEY is not set. Both send FROM the verified subdomain
 // (emails.unitedundergod.org) with Reply-To pointed at the real support inbox,
 // so replies reach a human but sending never touches the root domain's mail.
-// The API key never leaves the server.
+// The keys never leave the server.
+import { sendShared } from "./shared-mail";
 
 type SendArgs = { to: string; subject: string; html: string; text: string };
 
+export function emailConfigured(): boolean {
+  return Boolean(process.env.SHARED_EMAIL_KEY?.trim() || process.env.RESEND_API_KEY?.trim());
+}
+
+/** Thrown when nobody can say whether it went out. It may have arrived: never send it again. */
+export const UNCONFIRMED = "email_unconfirmed";
+
 export async function sendEmail({ to, subject, html, text }: SendArgs): Promise<void> {
+  const shared = process.env.SHARED_EMAIL_KEY?.trim();
+  if (shared) {
+    const result = await sendShared({ to, subject, html, text }, shared);
+    if (result === "sent") return;
+    if (result === "unsure") throw new Error(UNCONFIRMED);
+  }
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("email_not_configured");
   const from = process.env.RESEND_FROM || "Sandlot <no-reply@emails.unitedundergod.org>";

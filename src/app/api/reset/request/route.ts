@@ -3,7 +3,7 @@
 // who's registered. Mailer failure is different: that is 503, not a fake send.
 
 import crypto from "crypto";
-import { sendEmail, passwordResetEmail } from "@/lib/email";
+import { sendEmail, emailConfigured, passwordResetEmail, UNCONFIRMED } from "@/lib/email";
 
 const UNAVAILABLE = {
   error: "reset_unavailable",
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const ok = () => Response.json({ ok: true });
-  if (!url || !serviceKey || !process.env.RESEND_API_KEY?.trim()) {
+  if (!url || !serviceKey || !emailConfigured()) {
     return Response.json(UNAVAILABLE, { status: 503 });
   }
 
@@ -57,6 +57,12 @@ export async function POST(request: Request) {
       await sendEmail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });
     } catch (e) {
       console.error("[reset] email send failed:", e instanceof Error ? e.message : e);
+      if (e instanceof Error && e.message === UNCONFIRMED) {
+        return Response.json(
+          { ...UNAVAILABLE, message: "Your reset email may be on its way. Please check your inbox, and try again in a few minutes if it isn't there." },
+          { status: 503 },
+        );
+      }
       return Response.json(UNAVAILABLE, { status: 503 });
     }
   }
